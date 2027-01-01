@@ -23,7 +23,19 @@ jobs:
           key: ${{ secrets.EC2_KEY }}
           script: |
             set -e
-            cd /opt/medipulse-triage
+            APP_DIR="/opt/medipulse-triage"
+
+            if [ ! -d "$APP_DIR" ]; then
+              sudo mkdir -p "$APP_DIR"
+              sudo chown -R "$USER":"$USER" "$APP_DIR"
+            fi
+
+            cd "$APP_DIR"
+
+            if [ ! -d ".git" ]; then
+              git clone "https://github.com{{ github.repository }}.git" .
+            fi
+
             git fetch origin
             git checkout "${{ github.ref_name }}"
             git pull --ff-only origin "${{ github.ref_name }}"
