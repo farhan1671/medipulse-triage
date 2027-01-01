@@ -1,0 +1,111 @@
+
+services:
+  # Development API
+  api-dev:
+    image: medipulse-api:v1
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: medipulse-api-dev
+    ports:
+      - "4001:4001"
+    volumes:
+      - ./api:/app
+      - /app/node_modules
+    environment:
+      NODE_ENV: development
+      PORT: 4001
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: medipulse_dev
+      DB_USER: root
+      DB_PASSWORD: rootpassword
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - medipulse_bridge
+    restart: unless-stopped
+
+  # Testing API
+  api-testing:
+    image: medipulse-api:v1
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: medipulse-api-testing
+    ports:
+      - "4002:4002"
+    environment:
+      NODE_ENV: testing
+      PORT: 4002
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: medipulse_test
+      DB_USER: root
+      DB_PASSWORD: rootpassword
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - medipulse_bridge
+    restart: unless-stopped
+
+  # Staging API
+  api-staging:
+    image: medipulse-api:v1
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: medipulse-api-staging
+    ports:
+      - "4003:4003"
+    environment:
+      NODE_ENV: staging
+      PORT: 4003
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: medipulse_staging
+      DB_USER: root
+      DB_PASSWORD: rootpassword
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - medipulse_bridge
+    restart: unless-stopped
+
+  # Shared MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: medipulse-mysql
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h 127.0.0.1 -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - medipulse_bridge
+    restart: unless-stopped
+
+# Persistent Volumes
+volumes:
+  mysql_data:
+    name: medipulse_mysql_data
+
+# Custom Bridge Network
+networks:
+  medipulse_bridge:
+    name: medipulse_bridge
+    driver: bridge
+
