@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MediPulse Console</title>
+</head>
+<body>
+  <h2>MediPulse Nurse &amp; Bio-Engineer Console</h2>
+  <select id="envSelect">
+    <option value="/dev">Dev Lab</option>
+    <option value="/testing">QA Testing</option>
+    <option value="/staging">Director Staging</option>
+  </select>
+  <button onclick="pingTier()">Ping Tier</button>
+
+  <script>
+    function pingTier() {
+      const env = document.getElementById('envSelect').value;
+      fetch(env + '/triage/health')
+        .then(res => res.json())
+        .then(data => alert(JSON.stringify(data)))
+        .catch(err => alert('Error: ' + err));
+    }
+  </script>
+</body>
+</html>
